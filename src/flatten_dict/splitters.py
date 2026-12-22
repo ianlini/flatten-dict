@@ -6,6 +6,11 @@ def path_splitter(flat_key):
     from pathlib import PurePath
 
     keys = PurePath(flat_key).parts
+    if not keys:
+        # '' and '.' have no path parts, but flatten(reducer='path') can
+        # produce them as flat keys; keep the key itself as a single key
+        # (as the dot/underscore splitters do for '') so it round-trips.
+        return (flat_key,)
     return keys
 
 

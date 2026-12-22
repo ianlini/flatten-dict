@@ -544,3 +544,17 @@ def test_make_splitter(normal_dict, delimiter, delimiter_equivalent):
         unflattened_dict_using_make_splitter
         == unflattened_dict_using_equivalent_splitter
     )
+
+
+def test_unflatten_path_splitter_empty_key():
+    # '' and '.' have no PurePath parts, but flatten(reducer='path') can
+    # produce them as flat keys, so unflatten must round-trip them instead
+    # of crashing (the dot/underscore splitters already keep '').
+    assert unflatten({"": 1}, splitter="path") == {"": 1}
+    assert unflatten({".": 1}, splitter="path") == {".": 1}
+    assert unflatten(flatten({"": 1}, reducer="path"), splitter="path") == {"": 1}
+
+
+def test_unflatten_empty_key_tuple_raises_value_error():
+    with pytest.raises(ValueError, match="empty"):
+        unflatten({(): 1})
