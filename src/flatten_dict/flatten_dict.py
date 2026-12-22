@@ -127,7 +127,8 @@ def nested_set_dict(d, keys, value, created_node_ids=None):
         the input raises ``ValueError`` instead of nesting into it. ``None``
         (the default) nests into it.
     """
-    assert keys
+    if not keys:
+        raise ValueError("cannot unflatten an empty key")
     for depth, key in enumerate(keys[:-1]):
         if created_node_ids is None:
             d = d.setdefault(key, {})
