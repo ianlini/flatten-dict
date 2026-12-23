@@ -301,6 +301,20 @@ def test_unflatten_dict_shared_prefix_not_duplicated():
     assert unflatten({("a",): {"x": 1}, ("b",): 2}) == {"a": {"x": 1}, "b": 2}
 
 
+def test_unflatten_dict_non_tuple_keys_are_single_keys():
+    # With the default tuple splitter, a plain string key must not be split
+    # into its characters, and a non-string key must not crash.
+    assert unflatten({"ab": 1}) == {"ab": 1}
+    assert unflatten({1: 2}) == {1: 2}
+    assert unflatten({"ab": 1, ("c", "d"): 2, 3: 4}) == {
+        "ab": 1,
+        "c": {"d": 2},
+        3: 4,
+    }
+    assert tuple_splitter("ab") == ("ab",)
+    assert tuple_splitter(("a", "b")) == ("a", "b")
+
+
 @pytest.fixture
 def dict_with_list():
     return {
