@@ -1,5 +1,10 @@
 def tuple_splitter(flat_key):
-    return flat_key
+    if isinstance(flat_key, tuple):
+        return flat_key
+    # A non-tuple key is a single key, not a sequence of keys: without this,
+    # a string key is split into its characters and an int key crashes in
+    # nested_set_dict with "'int' object is not subscriptable".
+    return (flat_key,)
 
 
 def path_splitter(flat_key):
