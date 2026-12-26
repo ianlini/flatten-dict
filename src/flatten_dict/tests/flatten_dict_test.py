@@ -1,5 +1,6 @@
 import json
 import os.path
+from functools import partial
 from types import GeneratorType
 
 import pytest
@@ -164,6 +165,14 @@ def test_flatten_dict_with_reducer(
 ):
     expected_flat_dict = expected_flat_dict_func(flat_tuple_dict)
     assert flatten(normal_dict, reducer=reducer) == expected_flat_dict
+
+
+def test_flatten_dict_with_configured_reducer():
+    def join(parent, key, delimiter):
+        return key if parent is None else delimiter.join((parent, key))
+
+    reducer = partial(join, delimiter="::")
+    assert flatten({"a": {"b": 1}}, reducer=reducer) == {"a::b": 1}
 
 
 def test_flatten_dict_inverse(normal_dict, inv_flat_tuple_dict):
