@@ -76,7 +76,12 @@ def flatten(
 
     if isinstance(reducer, str):
         reducer = REDUCER_DICT[reducer]
-    reducer_accepts_parent_obj = len(inspect.signature(reducer).parameters) == 3
+    # A keyword bound by functools.partial can still appear in the signature.
+    parameters = tuple(inspect.signature(reducer).parameters.values())
+    reducer_accepts_parent_obj = len(parameters) == 3 and parameters[2].kind not in (
+        inspect.Parameter.KEYWORD_ONLY,
+        inspect.Parameter.VAR_KEYWORD,
+    )
     flat_dict = {}
 
     def _flatten(_d, depth, parent=None):
