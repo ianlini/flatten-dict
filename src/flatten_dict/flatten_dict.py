@@ -63,7 +63,9 @@ def flatten(
     flat_dict : dict
     """
     enumerate_types = tuple(enumerate_types)
-    enumerate_type_tuple = tuple(t for t in enumerate_types if isinstance(t, type)); enumerate_predicates = [t for t in enumerate_types if not isinstance(t, type)]; flattenable_types = (Mapping,) + enumerate_type_tuple
+    enumerate_type_tuple = tuple(t for t in enumerate_types if isinstance(t, type))
+    enumerate_predicates = [t for t in enumerate_types if not isinstance(t, type)]
+    flattenable_types = (Mapping,) + enumerate_type_tuple
     if not isinstance(d, flattenable_types) and not any(p(d) for p in enumerate_predicates):
         raise ValueError(
             "argument type %s is not in the flattenalbe types %s"
