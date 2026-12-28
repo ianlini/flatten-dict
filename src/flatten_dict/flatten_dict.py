@@ -63,8 +63,10 @@ def flatten(
     flat_dict : dict
     """
     enumerate_types = tuple(enumerate_types)
-    flattenable_types = (Mapping,) + enumerate_types
-    if not isinstance(d, flattenable_types):
+    enumerate_type_tuple = tuple(t for t in enumerate_types if isinstance(t, type))
+    enumerate_predicates = [t for t in enumerate_types if not isinstance(t, type)]
+    flattenable_types = (Mapping,) + enumerate_type_tuple
+    if not isinstance(d, flattenable_types) and not any(p(d) for p in enumerate_predicates):
         raise ValueError(
             "argument type %s is not in the flattenalbe types %s"
             % (type(d), flattenable_types)
@@ -81,7 +83,7 @@ def flatten(
 
     def _flatten(_d, depth, parent=None):
         key_value_iterable = (
-            enumerate(_d) if isinstance(_d, enumerate_types) else _d.items()
+            enumerate(_d) if isinstance(_d, enumerate_type_tuple) or any(p(_d) for p in enumerate_predicates) else _d.items()
         )
         has_item = False
         for key, value in key_value_iterable:
@@ -90,7 +92,7 @@ def flatten(
                 flat_key = reducer(parent, key, _d)
             else:
                 flat_key = reducer(parent, key)
-            if isinstance(value, flattenable_types) and (
+            if (isinstance(value, flattenable_types) or any(p(value) for p in enumerate_predicates)) and (
                 max_flatten_depth is None or depth < max_flatten_depth
             ):
                 # recursively build the result

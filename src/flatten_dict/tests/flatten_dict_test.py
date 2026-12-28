@@ -544,3 +544,9 @@ def test_make_splitter(normal_dict, delimiter, delimiter_equivalent):
         unflattened_dict_using_make_splitter
         == unflattened_dict_using_equivalent_splitter
     )
+
+
+def test_flatten_dict_with_callable_enumerate_types():
+    assert flatten({"a": [1, 2], "b": (3,)}, enumerate_types=(lambda v: isinstance(v, list),)) == {("a", 0): 1, ("a", 1): 2, ("b",): (3,)}
+
+
