@@ -8,19 +8,19 @@ def path_reducer(k1, k2):
     import os.path
 
     if k1 is None:
-        return k2
-    return os.path.join(k1, k2)
+        return str(k2)
+    return os.path.join(k1, str(k2))
 
 
 def dot_reducer(k1, k2):
     if k1 is None:
-        return k2
+        return str(k2)
     return "{}.{}".format(k1, k2)
 
 
 def underscore_reducer(k1, k2):
     if k1 is None:
-        return k2
+        return str(k2)
     return "{}_{}".format(k1, k2)
 
 
@@ -40,7 +40,7 @@ def make_reducer(delimiter):
 
     def f(k1, k2):
         if k1 is None:
-            return k2
+            return str(k2)
         return "{}{}{}".format(k1, delimiter, k2)
 
     return f

@@ -544,3 +544,21 @@ def test_make_splitter(normal_dict, delimiter, delimiter_equivalent):
         unflattened_dict_using_make_splitter
         == unflattened_dict_using_equivalent_splitter
     )
+
+
+@pytest.mark.parametrize(
+    "reducer,splitter,expected",
+    [
+        ("dot", "dot", {"1.2": 3, "4": 5}),
+        ("underscore", "underscore", {"1_2": 3, "4": 5}),
+        ("path", "path", {os.path.join("1", "2"): 3, "4": 5}),
+    ],
+)
+def test_flatten_string_reducers_stringify_non_string_keys(reducer, splitter, expected):
+    flat = flatten({1: {2: 3}, 4: 5}, reducer=reducer)
+    assert flat == expected
+    assert unflatten(flat, splitter=splitter) == {"1": {"2": 3}, "4": 5}
+
+
+def test_make_reducer_stringifies_non_string_keys():
+    assert flatten({1: {2: 3}, 4: 5}, reducer=make_reducer(".")) == {"1.2": 3, "4": 5}
