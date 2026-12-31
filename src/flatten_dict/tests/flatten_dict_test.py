@@ -544,3 +544,16 @@ def test_make_splitter(normal_dict, delimiter, delimiter_equivalent):
         unflattened_dict_using_make_splitter
         == unflattened_dict_using_equivalent_splitter
     )
+
+
+def test_flatten_str_with_enumerate_types():
+    # A string is a sequence of one-character strings, so recursing into
+    # it would never terminate; its characters are leaf values.
+    assert flatten({"a": "xy"}, enumerate_types=(str,)) == {
+        ("a", 0): "x",
+        ("a", 1): "y",
+    }
+    assert flatten({"a": "x", "b": ""}, enumerate_types=(str,)) == {
+        ("a",): "x",
+        ("b",): "",
+    }

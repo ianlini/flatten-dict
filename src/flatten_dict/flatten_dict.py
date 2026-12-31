@@ -90,8 +90,13 @@ def flatten(
                 flat_key = reducer(parent, key, _d)
             else:
                 flat_key = reducer(parent, key)
-            if isinstance(value, flattenable_types) and (
-                max_flatten_depth is None or depth < max_flatten_depth
+            # A one-character string is a sequence containing itself, so
+            # recursing into it via enumerate_types would never terminate;
+            # treat strings of length <= 1 as leaf values.
+            if (
+                isinstance(value, flattenable_types)
+                and not (isinstance(value, str) and len(value) <= 1)
+                and (max_flatten_depth is None or depth < max_flatten_depth)
             ):
                 # recursively build the result
                 has_child = _flatten(value, depth=depth + 1, parent=flat_key)
